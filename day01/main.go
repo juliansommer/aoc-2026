@@ -24,40 +24,32 @@ func main() {
 	fmt.Println("Part 2:", part2(lines))
 }
 
-// multiply the 3 most common ids from the list
-func part1(lines []string) int {
-	// count how often each id appears
-	// non existant key is 0 so this works
+// count how often each id appears, then sort ids from least to most common
+func idsByCount(lines []string) []int {
+	// non existent key is 0 so this works
 	count := map[int]int{}
 	for _, line := range lines {
 		id, _ := strconv.Atoi(strings.TrimSpace(line))
 		count[id]++
 	}
 
-	// sort ids from most to least common
-	ids := slices.Collect(maps.Keys(count))
-	slices.SortFunc(ids, func(a, b int) int {
-		return count[b] - count[a]
-	})
-
-	return ids[0] * ids[1] * ids[2]
-}
-
-// multiply 3 least common ids from the list
-func part2(lines []string) int {
-	// count how often each id appears
-	// non existant key is 0 so this works
-	count := map[int]int{}
-	for _, line := range lines {
-		id, _ := strconv.Atoi(strings.TrimSpace(line))
-		count[id]++
-	}
-
-	// sort ids from most to least common
+	// sort ids from least to most common
 	ids := slices.Collect(maps.Keys(count))
 	slices.SortFunc(ids, func(a, b int) int {
 		return count[a] - count[b]
 	})
+	return ids
+}
 
+// multiply the 3 most common ids from the list
+func part1(lines []string) int {
+	ids := idsByCount(lines)
+	n := len(ids)
+	return ids[n-1] * ids[n-2] * ids[n-3]
+}
+
+// multiply 3 least common ids from the list
+func part2(lines []string) int {
+	ids := idsByCount(lines)
 	return ids[0] * ids[1] * ids[2]
 }
